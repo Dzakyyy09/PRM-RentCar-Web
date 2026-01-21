@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRM RentCar — Feedback</title>
+    <link rel="stylesheet" href="style css.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <a href="index.html"><img src="assets/logo rentcar.png" alt="RentalMobil logo"></a>
+    </div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <nav id="nav-menu">
+        <a href="index.html">Beranda</a>
+        <a href="profil.html">Profil</a>
+        <a href="layanan.html">Layanan</a>
+  
+        <a href="kontak.html">Kontak</a>
+        <a href="feedback.html">Feedback</a>
+    </nav>
+</header>
+
+<!-- FEEDBACK / KOMENTAR (dipindah ke halaman khusus) -->
+<section id="feedback" class="section feedback-section">
+    <h2>Kirim Saran & Rating</h2>
+    <p>Berikan saran atau komentar Anda tentang pengalaman menggunakan website ini. Anda juga bisa memberikan rating.</p>
+
+    <form id="feedbackForm" class="feedback-form">
+        <div class="form-row">
+            <label for="fb-name">Nama (opsional)</label>
+            <input type="text" id="fb-name" name="name" placeholder="Nama Anda">
+        </div>
+
+        <div class="form-row">
+            <label for="fb-comment">Komentar / Saran</label>
+            <textarea id="fb-comment" name="comment" placeholder="Tulis komentar atau saran Anda di sini" required></textarea>
+        </div>
+
+        <div class="form-row inline-row">
+            <label for="fb-rating">Rating</label>
+            <select id="fb-rating" name="rating" required>
+                <option value="" disabled selected>Pilih rating</option>
+                <option value="5">5 — Sangat Baik</option>
+                <option value="4">4 — Baik</option>
+                <option value="3">3 — Cukup</option>
+                <option value="2">2 — Kurang</option>
+                <option value="1">1 — Buruk</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <button type="submit" class="btn">Kirim Komentar</button>
+        </div>
+    </form>
+
+    <h3 style="margin-top:12px">Ulasan Pelanggan</h3>
+    <div id="feedbackList" class="feedback-list">
+        <!-- komentar akan dirender di sini -->
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 PRM RentCar</p>
+    <div class="footer-links">
+        <a href="kontak.html">Kontak</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="profil.html">Tentang Kami</a>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+
+<script>
+// Feedback form: save to localStorage and render
+(function(){
+    const STORAGE_KEY = 'prm_feedback_v1';
+
+    function qs(sel){ return document.querySelector(sel); }
+    const form = qs('#feedbackForm');
+    const listEl = qs('#feedbackList');
+
+    function loadFeedback(){
+        try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }catch(e){ return []; }
+    }
+    function saveFeedback(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+    function formatDate(ts){ return new Date(ts).toLocaleString(); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]; }); }
+    function render(){
+        const items = loadFeedback().slice().reverse();
+        listEl.innerHTML = '';
+        if(items.length===0){ listEl.innerHTML = '<p>Tidak ada ulasan. Jadilah yang pertama memberi saran!</p>'; return; }
+        items.forEach(it => {
+            const el = document.createElement('div'); el.className='feedback-item';
+            el.innerHTML = `<div class="meta"><div class="name">${escapeHtml(it.name||'Anonim')}</div><div class="date">${formatDate(it.created)}</div></div><div class="meta"><div class="rating">Rating: ${escapeHtml(String(it.rating))} / 5</div></div><p>${escapeHtml(it.comment)}</p>`;
+            listEl.appendChild(el);
+        });
+    }
+    if(form){
+        form.addEventListener('submit', function(e){ e.preventDefault(); const name = qs('#fb-name').value.trim(); const comment = qs('#fb-comment').value.trim(); const rating = qs('#fb-rating').value; if(!comment){ alert('Mohon masukkan komentar atau saran.'); return; } if(!rating){ alert('Mohon pilih rating.'); return; } const arr = loadFeedback(); arr.push({ name: name || 'Anonim', comment, rating: Number(rating), created: Date.now() }); saveFeedback(arr); form.reset(); render(); window.location.hash = '#feedback'; });
+    }
+    render();
+})();
+</script>
+
+</body>
+</html>

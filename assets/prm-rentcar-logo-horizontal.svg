@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PRM RentCar - Horizontal Logo (SVG)
+  - Optimized for navbar: left icon (car silhouette) + text on right
+  - Uses same gradient and colors so it pairs with navbar
+  - Scales well horizontally
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="PRM RentCar horizontal logo">
+  <defs>
+    <linearGradient id="g2" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#2bb3a3" />
+      <stop offset="100%" stop-color="#1f8f82" />
+    </linearGradient>
+  </defs>
+
+  <!-- icon: compact car silhouette -->
+  <g transform="translate(40,40) scale(0.7)">
+    <path d="M40 160 C90 100 240 70 350 80 C480 92 560 150 640 170 L620 210 L520 210 C500 210 486 226 480 246 L380 246 C360 180 260 140 160 140 C80 140 20 160 0 188 L-10 210 L40 210 C52 186 80 170 40 160 Z"
+          fill="url(#g2)" />
+    <circle cx="170" cy="240" r="22" fill="#111" />
+    <circle cx="540" cy="240" r="22" fill="#111" />
+  </g>
+
+  <!-- text -->
+  <g transform="translate(360,200)">
+    <text x="0" y="0" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="64" fill="url(#g2)">PRM</text>
+    <text x="120" y="0" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="32" fill="#111" letter-spacing="0.5">RentCar</text>
+  </g>
+</svg>

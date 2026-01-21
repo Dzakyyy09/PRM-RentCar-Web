@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>PRM RentCar — Admin</title>
+  <link rel="stylesheet" href="style css.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><a href="index.html"><img src="assets/logo rentcar.png" alt="logo"></a></div>
+  <nav>
+    <a href="index.html">Beranda</a>
+    <a href="profil.html">Profil</a>
+    <a href="layanan.html">Layanan</a>
+    <a href="kontak.html">Kontak</a>
+    <a href="feedback.html">Feedback</a>
+  </nav>
+</header>
+
+<section class="section">
+  <div id="loginForm" style="max-width:400px;margin:0 auto;padding:20px;border:1px solid #ddd;border-radius:8px;background:#f9f9f9">
+    <h2>Login Admin</h2>
+    <form id="adminLoginForm">
+      <div style="margin-bottom:12px">
+        <label for="username">Username</label>
+        <input type="text" id="username" required style="width:100%;padding:8px;border:1px solid #ccc;border-radius:4px">
+      </div>
+      <div style="margin-bottom:12px">
+        <label for="password">Password</label>
+        <input type="password" id="password" required style="width:100%;padding:8px;border:1px solid #ccc;border-radius:4px">
+      </div>
+      <button type="submit" class="btn" style="width:100%">Login</button>
+    </form>
+  </div>
+
+  <div id="adminContent" style="display:none">
+    <h1>Admin — Daftar Pesanan</h1>
+    <p>Halaman sederhana untuk melihat pesanan dan mengkonfirmasi pembayaran.</p>
+    <div id="orders"></div>
+    <h2 style="margin-top:18px">Kontrol Layanan</h2>
+    <div id="serviceControls"></div>
+    <h2 style="margin-top:18px">Kelola Armada</h2>
+    <div id="vehicleControls"></div>
+    <h2 style="margin-top:18px">Kelola Feedback</h2>
+    <div id="feedbackAdmin"></div>
+  </div>
+</section>
+
+<footer>
+  <p>© PRM RentCar</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+(function(){
+  function fmtDate(ts){ return new Date(ts).toLocaleString(); }
+
+  // Function to generate receipt PDF as dataURL
+  function generateReceiptPDF(order) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(20);
+    doc.text('STRUK PEMESANAN — PRM RentCar', 105, 20, null, null, 'center');
+    doc.setFontSize(12);
+    let y = 40;
+    doc.text('ID: ' + order.id, 20, y);
+    doc.text('Tanggal: ' + new Date(order.created).toLocaleString(), 120, y);
+    y += 10;
+    doc.text('Pemesan: ' + order.fullname + ' — ' + order.phone, 20, y);
+    y += 10;
+    doc.text('Layanan: ' + order.service, 20, y);
+    y += 10;
+    doc.text('Jemput: ' + order.pickup + ' — ' + order.pickup_location, 20, y);
+    y += 10;
+    doc.text('Kembali: ' + order.return, 20, y);
+    y += 10;
+    doc.text('Catatan: ' + (order.notes || '-'), 20, y);
+    y += 10;
+    doc.text('Metode Pembayaran: ' + order.payment, 20, y);
+    y += 10;
+    doc.text('Status: ' + order.status, 20, y);
+    return doc.output('datauristring');
+  }
+
+  function render(){
+    const container = document.getElementById('orders');
+    const allOrders = window.prmOrders.load().slice();
+    if(allOrders.length===0){ container.innerHTML = '<p>Tidak ada pesanan.</p>'; return; }
+    const paid = allOrders.filter(o=>o.status === 'paid').slice().reverse();
+    const pending = allOrders.filter(o=>o.status === 'pending').slice().reverse();
+    const cancelled = allOrders.filter(o=>o.status === 'cancelled' || o.status === 'canceled').slice().reverse();
+    function renderList(arr){ if(!arr || arr.length===0) return '<p style="color:#666">Tidak ada.</p>'; return arr.map(o=>{
+      return `<div style="border:1px solid #ddd;padding:12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong>${o.fullname} — ${o.phone}</strong><div>${fmtDate(o.created)}</div></div>
+        <div style="margin-top:6px">Layanan: ${o.service}</div>
+        <div>Jemput: ${o.pickup} — ${o.pickup_location}</div>
+        <div>Kembali: ${o.return}</div>
+        <div>Metode Pembayaran: ${o.payment}</div>
+        <div>Status: <strong>${o.status}</strong></div>
+        ${o.payment_proof? '<div style="margin-top:8px" class="order-proof"><img src="'+o.payment_proof+'"></div>':''}
+        ${o.vehicle? '<div>Armada: '+ (o.vehicle.name || o.vehicle.id) + ' — '+(o.vehicle.available? 'Tersedia':'Tidak Tersedia') +'</div>':''}
+        <div style="margin-top:8px"><button class="confirm" data-id="${o.id}">Konfirmasi Pembayaran</button> <button class="print" data-id="${o.id}">Kirim Struk</button> <button class="copy-link" data-id="${o.id}">Salin Link</button> <button class="send-wa" data-id="${o.id}">Kirim WA</button> <button class="cancel-order admin-action-btn" data-id="${o.id}" style="margin-left:8px;background:#e55;color:#fff">Batalkan</button></div>
+      </div>`; }).join(''); }
+    container.innerHTML = `<h3>Menunggu Konfirmasi</h3>${renderList(pending)}<h3>Sudah Dibayar / Dikonfirmasi</h3>${renderList(paid)}<h3>Dibatalkan</h3>${renderList(cancelled)}`;
+
+    Array.from(document.querySelectorAll('.confirm')).forEach(btn=> btn.addEventListener('click', function(){
+      const id=this.dataset.id; const all = window.prmOrders.load(); const idx = all.findIndex(x=>x.id===id); if(idx===-1) return alert('Order tidak ditemukan');
+      if(!confirm('Konfirmasi pembayaran untuk order ini?')) return;
+      // disable the button to prevent double clicks
+      try{ this.disabled = true; this.textContent = 'Diproses...'; }catch(e){}
+      all[idx].status = 'paid';
+      all[idx].paidAt = Date.now();
+      try{ all[idx].receipt_ready = true; const url = 'receipt.html?id=' + encodeURIComponent(all[idx].id); all[idx].receipt_url = url; all[idx].receipt_pdf = generateReceiptPDF(all[idx]); window.prmOrders.save(all);
+        const ord = all[idx]; if(ord && ord.vehicle && ord.vehicle.id){ const vs = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const vIdx = vs.findIndex(v=>v.id===ord.vehicle.id); if(vIdx!==-1){ vs[vIdx].available = false; localStorage.setItem('prm_vehicles_v1', JSON.stringify(vs)); } }
+        window.open(url, '_blank');
+      }catch(e){ console.error(e); window.prmOrders.save(all); }
+      alert('Order dikonfirmasi. Struk dibuat dan dibuka di tab baru.'); render(); renderVehicles();
+    }));
+
+    Array.from(document.querySelectorAll('.print')).forEach(btn=> btn.addEventListener('click', function(){
+      const id = this.dataset.id; const all = window.prmOrders.load(); const ord = all.find(x=>x.id===id); if(!ord) return alert('Order tidak ditemukan');
+      const fileSrc = ord.receipt_pdf || null;
+      if(fileSrc){
+        // Create a download link for the PDF
+        const a = document.createElement('a');
+        a.href = fileSrc;
+        a.download = 'struk_' + ord.id + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // Open WhatsApp with message
+        const text = 'Halo ' + (ord.fullname||'') + '\nBerikut struk pesanan Anda.';
+        let phone = (ord.phone||'').toString().replace(/[^0-9]/g,'');
+        if(phone.startsWith('0')) phone = '62' + phone.slice(1);
+        else if(!phone.startsWith('62')) phone = '62' + phone;
+        const waUrl = phone && phone.length > 6 ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text + '\n(Struk PDF telah didownload. Silakan upload di chat ini.)') : 'https://wa.me/?text=' + encodeURIComponent(text);
+        window.open(waUrl, '_blank');
+      } else {
+        alert('Tidak ada file struk tersedia.');
+      }
+    }));
+
+    Array.from(document.querySelectorAll('.copy-link')).forEach(btn=> btn.addEventListener('click', function(){
+      const id = this.dataset.id; const all = window.prmOrders.load(); const ord = all.find(x=>x.id===id); if(!ord) return alert('Order tidak ditemukan');
+      const url = ord.receipt_url || ('receipt.html?id=' + encodeURIComponent(ord.id));
+      const full = (function(){ try{ return new URL(url, window.location.href).href; }catch(e){ return url; } })();
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(full).then(()=> alert('Link struk disalin ke clipboard')); } else {
+        const ta = document.createElement('textarea'); ta.value = full; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); alert('Link struk disalin ke clipboard'); }catch(e){ prompt('Salin link berikut:', full); } ta.remove();
+      }
+    }));
+
+    Array.from(document.querySelectorAll('.send-wa')).forEach(btn=> btn.addEventListener('click', function(){
+      const id = this.dataset.id; const all = window.prmOrders.load(); const ord = all.find(x=>x.id===id); if(!ord) return alert('Order tidak ditemukan');
+      const url = ord.receipt_url || ('receipt.html?id=' + encodeURIComponent(ord.id));
+      const full = (function(){ try{ return new URL(url, window.location.href).href; }catch(e){ return url; } })();
+      const text = 'Halo ' + (ord.fullname||'') + '\nBerikut struk pesanan Anda.';
+      // normalize customer phone to international format if possible
+      let phone = (ord.phone||'').toString().replace(/[^0-9]/g,'');
+      if(phone.startsWith('0')) phone = '62' + phone.slice(1);
+      else if(!phone.startsWith('62')) phone = '62' + phone;
+      const openWa = (extraText)=>{
+        let waUrl;
+        if(phone && phone.length > 6){ waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(extraText||text); }
+        else { waUrl = 'https://wa.me/?text=' + encodeURIComponent(extraText||text); }
+        window.open(waUrl, '_blank');
+      };
+      // If there's a receipt PDF, download it and open WhatsApp
+      const fileSrc = ord.receipt_pdf || null;
+      if(fileSrc){
+        // Create a download link for the PDF
+        const a = document.createElement('a');
+        a.href = fileSrc;
+        a.download = 'struk_' + ord.id + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // Open WhatsApp with message
+        openWa(text + '\n(Struk PDF telah didownload. Silakan upload di chat ini.)');
+      } else {
+        alert('Tidak ada file struk tersedia untuk dikirim.');
+      }
+    }));
+
+    Array.from(document.querySelectorAll('.cancel-order')).forEach(btn=> btn.addEventListener('click', function(){ const id=this.dataset.id; if(!confirm('Batalkan order ini?')) return; try{ const all = window.prmOrders.load(); const idx = all.findIndex(x=>x.id===id); if(idx===-1) return alert('Order tidak ditemukan'); all[idx].status = 'cancelled'; const o = all[idx]; if(o.vehicle && o.vehicle.id){ const vs = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const vIdx = vs.findIndex(v=>v.id===o.vehicle.id); if(vIdx!==-1){ vs[vIdx].available = true; localStorage.setItem('prm_vehicles_v1', JSON.stringify(vs)); } } window.prmOrders.save(all); alert('Order dibatalkan.'); render(); renderVehicles(); }catch(e){ console.error(e); alert('Gagal membatalkan order.'); } }));
+  }
+  // service controls
+  function renderServices(){
+    const el = document.getElementById('serviceControls');
+    const list = (function(){ try{ return JSON.parse(localStorage.getItem('prm_services_v1')||'[]'); }catch(e){ return []; } })();
+    if(!el) return;
+    if(list.length===0){ el.innerHTML = '<p>Tidak ada layanan terdaftar.</p>'; return; }
+    el.innerHTML = list.map(s=>`<div style="border:1px solid #ddd;padding:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between"><div><strong>${s.name}</strong><div style="font-size:12px;color:#666">id: ${s.id}</div></div><div><label><input type="checkbox" data-id="${s.id}" ${s.available? 'checked':''}> Tersedia</label></div></div>`).join('');
+    Array.from(el.querySelectorAll('input[type=checkbox]')).forEach(cb=> cb.addEventListener('change', function(){ const id=this.dataset.id; try{ const arr = JSON.parse(localStorage.getItem('prm_services_v1')||'[]'); const idx = arr.findIndex(x=>x.id===id); if(idx!==-1){ arr[idx].available = this.checked; localStorage.setItem('prm_services_v1', JSON.stringify(arr)); alert('Status layanan diperbarui.'); } }catch(e){}; renderServices(); }));
+  }
+
+  // vehicle controls (armada)
+  function renderVehicles(){
+    const el = document.getElementById('vehicleControls');
+    if(!el) return;
+    const DEFAULT = [
+      { id: 'v-001', name: 'Avanza - B 1234 AB', available: true, services: ['service-event','service-angkutan'], type: 'Ekonomi', image: 'assets/atas.jpg' },
+      { id: 'v-002', name: 'Xenia - B 2345 BC', available: true, services: ['service-event','service-angkutan','service-travel'], type: 'Ekonomi', image: 'assets/xen.jpg' },
+      { id: 'v-003', name: 'Innova - B 3456 CD', available: true, services: ['service-event','service-travel'], type: 'Standar', image: 'assets/innova.jpg' },
+      { id: 'v-004', name: 'Hiace - B 4567 DE', available: true, services: ['service-travel'], type: 'Premium', image: 'assets/ac.jpg' },
+      { id: 'v-005', name: 'Pick Up - B 5678 EF', available: true, services: ['service-angkutan'], type: 'Standar', image: 'assets/pick up.jpg' },
+      { id: 'v-006', name: 'Pajero - B 6789 FG', available: true, services: ['service-event','service-travel'], type: 'Premium', image: 'assets/jero.jpg' }
+    ];
+    let list;
+    try{ list = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'null'); if(!list) { localStorage.setItem('prm_vehicles_v1', JSON.stringify(DEFAULT)); list = DEFAULT; } }catch(e){ list = DEFAULT; }
+    // include edit button and show services supported
+    const services = (function(){ try{ return JSON.parse(localStorage.getItem('prm_services_v1')||'[]'); }catch(e){ return []; } })();
+    el.innerHTML = `<div style="margin-bottom:8px"><button id="addVehicle" class="btn">Tambah Armada</button></div>` + list.map(v=>{
+      const imgHtml = v.image? `<img src="${v.image}" style="width:88px;height:56px;object-fit:cover;border-radius:6px">` : `<div style="width:88px;height:56px;border-radius:6px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;color:#888">No Img</div>`;
+      const svcNames = (v.services||[]).map(sid=>{ const sv=services.find(ss=>ss.id===sid); return sv? sv.name : sid }).join(', ') || '-';
+      return `<div style="border:1px solid #ddd;padding:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:0 0 88px">${imgHtml}</div>
+            <div><strong>${v.name}</strong><div style="font-size:12px;color:#666">id: ${v.id} | Tipe: ${v.type || 'Tidak ada'}</div><div style="font-size:13px;color:#333">Layanan: ${svcNames}</div></div>
+          </div>
+          <div><label><input type="checkbox" data-id="${v.id}" ${v.available? 'checked':''}> Tersedia</label> <button class="edit-vehicle" data-id="${v.id}" style="margin-left:8px">Edit</button> <button class="remove-vehicle" data-id="${v.id}" style="margin-left:8px">Hapus</button></div>
+        </div>`;
+    }).join('');
+    Array.from(el.querySelectorAll('input[type=checkbox]')).forEach(cb=> cb.addEventListener('change', function(){ const id=this.dataset.id; try{ const arr = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const idx = arr.findIndex(x=>x.id===id); if(idx!==-1){ arr[idx].available = this.checked; localStorage.setItem('prm_vehicles_v1', JSON.stringify(arr)); alert('Status armada diperbarui.'); } }catch(e){}; renderVehicles(); }));
+    Array.from(el.querySelectorAll('.remove-vehicle')).forEach(btn=> btn.addEventListener('click', function(){ const id=this.dataset.id; if(!confirm('Hapus armada ini?')) return; try{ const arr = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const n = arr.filter(x=>x.id!==id); localStorage.setItem('prm_vehicles_v1', JSON.stringify(n)); }catch(e){} renderVehicles(); }));
+    Array.from(el.querySelectorAll('.edit-vehicle')).forEach(btn=> btn.addEventListener('click', function(){ const id=this.dataset.id; try{ const arr = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const idx = arr.findIndex(x=>x.id===id); if(idx===-1) return; const v = arr[idx]; const newName = prompt('Nama armada (nama - plat):', v.name); if(newName!=null) v.name = newName; // edit services via checkbox prompt
+      const svcList = services.map(s=>`${s.id}:${s.name}`).join(', ');
+      const svcPrompt = prompt('Masukkan service IDs yang didukung (pisahkan koma). Tersedia: ' + svcList, (v.services||[]).join(','));
+      if(svcPrompt!=null){ v.services = svcPrompt.split(',').map(s=>s.trim()).filter(Boolean); }
+      arr[idx] = v; localStorage.setItem('prm_vehicles_v1', JSON.stringify(arr)); }catch(e){} renderVehicles(); }));
+    const addBtn = document.getElementById('addVehicle');
+    if(addBtn) addBtn.addEventListener('click', function(){ showVehicleForm(); });
+
+    Array.from(el.querySelectorAll('.edit-vehicle')).forEach(btn=> btn.addEventListener('click', function(){ const id=this.dataset.id; try{ const arr = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const idx = arr.findIndex(x=>x.id===id); if(idx===-1) return; const v = arr[idx]; showVehicleForm(v); }catch(e){} }));
+
+    // show vehicle add/edit form modal (supports image upload and preview)
+    function showVehicleForm(vehicle){
+      const services = (function(){ try{ return JSON.parse(localStorage.getItem('prm_services_v1')||'[]'); }catch(e){ return []; } })();
+      const modal = document.createElement('div'); modal.className='modal';
+      const box = document.createElement('div');
+      let nameVal = vehicle? vehicle.name : '';
+      let availVal = vehicle? !!vehicle.available : true;
+      let svcVal = vehicle? (vehicle.services||[]) : [];
+      let imgVal = vehicle? (vehicle.image||'') : '';
+      let typeVal = vehicle? (vehicle.type||'') : '';
+      // auto-suggest groups based on name if adding
+      if(!vehicle && nameVal){
+        const lower = nameVal.toLowerCase();
+        if(/avanza|xenia|innova/.test(lower)) svcVal = ['service-event'];
+        if(/hiace/.test(lower)) svcVal = ['service-travel'];
+        if(/pickup|pick up|pick-up/.test(lower)) svcVal = ['service-angkutan'];
+      }
+      box.innerHTML = `<h3>${vehicle? 'Edit Armada':'Tambah Armada'}</h3>
+        <div style="display:grid;gap:8px">
+          <label>Nama armada <input id="v_name" value="${nameVal}" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px"></label>
+          <label>Tipe Armada <select id="v_type" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px">
+            <option value="">-- Pilih Tipe --</option>
+            <option value="Ekonomi" ${typeVal==='Ekonomi'?'selected':''}>Ekonomi</option>
+            <option value="Standar" ${typeVal==='Standar'?'selected':''}>Standar</option>
+            <option value="Premium" ${typeVal==='Premium'?'selected':''}>Premium</option>
+          </select></label>
+          <label><input type="checkbox" id="v_available" ${availVal? 'checked':''}> Tersedia</label>
+          <div><strong>Pilih Layanan yang didukung</strong><div id="svcCheckboxes" style="margin-top:6px"></div></div>
+          <div><label>Unggah Foto (opsional) <input type="file" id="v_image" accept="image/*"></label><div id="v_image_preview" style="margin-top:6px"></div></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button id="saveVehicle" class="btn">Simpan</button> <button id="cancelVehicle" class="btn">Batal</button></div>
+        </div>`;
+      modal.appendChild(box); document.body.appendChild(modal);
+      const svcWrap = box.querySelector('#svcCheckboxes');
+      services.forEach(s=>{ const checked = svcVal.includes(s.id) ? 'checked' : ''; const row = document.createElement('div'); row.innerHTML = `<label><input type="checkbox" class="svcchk" data-id="${s.id}" ${checked}> ${s.name}</label>`; svcWrap.appendChild(row); });
+      const previewWrap = box.querySelector('#v_image_preview');
+      if(imgVal){ previewWrap.innerHTML = `<img src="${imgVal}" style="max-width:220px;max-height:140px;border-radius:6px;object-fit:cover">`; }
+      const fileInput = box.querySelector('#v_image');
+      fileInput.addEventListener('change', function(){ const f = this.files[0]; if(!f) return; const r = new FileReader(); r.onload = function(){ previewWrap.innerHTML = `<img src="${r.result}" style="max-width:220px;max-height:140px;border-radius:6px;object-fit:cover">`; imgVal = r.result; }; r.readAsDataURL(f); });
+      box.querySelector('#cancelVehicle').addEventListener('click', ()=> modal.remove());
+      box.querySelector('#saveVehicle').addEventListener('click', ()=>{
+        const name = box.querySelector('#v_name').value.trim(); if(!name){ alert('Masukkan nama armada'); return; }
+        const type = box.querySelector('#v_type').value; if(!type){ alert('Pilih tipe armada'); return; }
+        const available = !!box.querySelector('#v_available').checked;
+        const sel = Array.from(box.querySelectorAll('.svcchk')).filter(c=>c.checked).map(c=>c.dataset.id);
+        try{
+          const arr = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]');
+          if(vehicle){ // update
+            const idx = arr.findIndex(x=>x.id===vehicle.id); if(idx!==-1){ arr[idx].name = name; arr[idx].type = type; arr[idx].available = available; arr[idx].services = sel; arr[idx].image = imgVal || arr[idx].image; }
+          } else { // create
+            const id = 'v-' + Date.now().toString().slice(-6);
+            arr.push({ id, name, type, available, services: sel, image: imgVal });
+          }
+          localStorage.setItem('prm_vehicles_v1', JSON.stringify(arr));
+        }catch(e){ console.error(e); }
+        modal.remove(); renderVehicles();
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', render);
+  document.addEventListener('DOMContentLoaded', renderServices);
+  document.addEventListener('DOMContentLoaded', renderVehicles);
+
+  // Admin login
+  const ADMIN_USER = 'prmrental';
+  const ADMIN_PASS = '12345678';
+  const loginFormEl = document.getElementById('loginForm');
+  const adminContentEl = document.getElementById('adminContent');
+  const adminLoginForm = document.getElementById('adminLoginForm');
+
+  function checkLogin(){
+    const loggedIn = localStorage.getItem('admin_logged_in') === 'true';
+    if(loggedIn){
+      loginFormEl.style.display = 'none';
+      adminContentEl.style.display = 'block';
+    } else {
+      loginFormEl.style.display = 'block';
+      adminContentEl.style.display = 'none';
+    }
+  }
+
+  if(adminLoginForm){
+    adminLoginForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if(username === ADMIN_USER && password === ADMIN_PASS){
+        localStorage.setItem('admin_logged_in', 'true');
+        checkLogin();
+        alert('Login berhasil.');
+      } else {
+        alert('Username atau password salah.');
+      }
+    });
+  }
+
+  // Add logout button
+  const logoutBtn = document.createElement('button');
+  logoutBtn.textContent = 'Logout';
+  logoutBtn.className = 'btn';
+  logoutBtn.style.position = 'absolute';
+  logoutBtn.style.top = '10px';
+  logoutBtn.style.right = '10px';
+  logoutBtn.addEventListener('click', function(){
+    localStorage.removeItem('admin_logged_in');
+    checkLogin();
+    alert('Logout berhasil.');
+  });
+  adminContentEl.appendChild(logoutBtn);
+
+  checkLogin();
+})();
+
+// Feedback admin
+(function(){
+    const STORAGE_KEY = 'prm_feedback_v1';
+
+    function loadFeedback(){
+        try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }catch(e){ return []; }
+    }
+    function saveFeedback(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+    function formatDate(ts){ return new Date(ts).toLocaleString(); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]; }); }
+
+    function renderFeedbackAdmin(){
+        const el = document.getElementById('feedbackAdmin');
+        if(!el) return;
+        const items = loadFeedback().slice().reverse();
+        el.innerHTML = '';
+        if(items.length===0){ el.innerHTML = '<p>Tidak ada feedback.</p>'; return; }
+        items.forEach((it, idx) => {
+            const div = document.createElement('div');
+            div.style.border = '1px solid #ddd';
+            div.style.padding = '8px';
+            div.style.marginBottom = '8px';
+            div.innerHTML = `<div><strong>${escapeHtml(it.name||'Anonim')}</strong> - ${formatDate(it.created)} - Rating: ${it.rating}/5</div><p>${escapeHtml(it.comment)}</p><button class="delete-feedback btn" data-idx="${items.length - 1 - idx}" style="background:#e55;color:#fff">Hapus</button>`;
+            el.appendChild(div);
+        });
+        el.querySelectorAll('.delete-feedback').forEach(btn => {
+            btn.addEventListener('click', function(){
+                const idx = parseInt(this.dataset.idx);
+                const items = loadFeedback();
+                if(idx >= 0 && idx < items.length){
+                    items.splice(idx, 1);
+                    saveFeedback(items);
+                    renderFeedbackAdmin();
+                }
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderFeedbackAdmin);
+})();
+</script>
+</body>
+</html>

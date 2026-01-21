@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRM RentCar — Testimoni</title>
+    <link rel="stylesheet" href="style css.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <a href="index.html"><img src="assets/logo rentcar.png" alt="RentalMobil logo"></a>
+    </div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <nav id="nav-menu">
+        <a href="index.html">Beranda</a>
+        <a href="profil.html">Profil</a>
+        <a href="layanan.html">Layanan</a>
+        <a href="testimoni.html">Testimoni</a>
+        <a href="kontak.html">Kontak</a>
+        <a href="feedback.html">Feedback</a>
+    </nav>
+</header>
+
+<section id="testimoni" class="section testimoni">
+    <h2>Testimoni Pelanggan</h2>
+    <div id="ratingSummary" style="max-width:900px;margin:0 auto 18px auto;text-align:center"></div>
+    <div id="testimonialContainer" class="feedback-list">
+        <!-- testimonials and feedback from localStorage will appear here -->
+    </div>
+</section>
+
+<section class="section">
+    <h3>Ingin memberikan ulasan?</h3>
+    <p>Silakan kunjungi halaman <a href="feedback.html">Feedback</a> untuk mengirim komentar dan rating Anda.</p>
+</section>
+
+<script>
+// Load feedback from localStorage (same key used on feedback page) and render summary
+(function(){
+    const STORAGE_KEY = 'prm_feedback_v1';
+    function qs(s){ return document.querySelector(s); }
+    function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){return [];} }
+    function formatDate(ts){ return new Date(ts).toLocaleString(); }
+    const items = load().slice().reverse();
+    const container = qs('#testimonialContainer');
+    const summary = qs('#ratingSummary');
+    if(!container) return;
+    if(items.length===0){ container.innerHTML = '<p>Tidak ada ulasan saat ini. Jadilah yang pertama di halaman Feedback.</p>'; summary.innerHTML = ''; return; }
+    // summary
+    const avg = (items.reduce((s,i)=>s+Number(i.rating||0),0)/items.length).toFixed(1);
+    summary.innerHTML = `<strong>Rata-rata rating:</strong> ${avg} / 5 — (${items.length} ulasan)`;
+    items.forEach(it => {
+        const el = document.createElement('div'); el.className='feedback-item';
+        el.innerHTML = `<div class="meta"><div class="name">${escapeHtml(it.name||'Anonim')}</div><div class="date">${formatDate(it.created)}</div></div><div class="meta"><div class="rating">Rating: ${escapeHtml(String(it.rating))} / 5</div></div><p>${escapeHtml(it.comment)}</p>`;
+        container.appendChild(el);
+    });
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));}
+})();
+</script>
+</section>
+
+<footer>
+    <p>© 2025 PRM RentCar</p>
+    <div class="footer-links">
+        <a href="kontak.html">Kontak</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="profil.html">Tentang Kami</a>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+
+</body>
+</html>

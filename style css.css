@@ -1,0 +1,848 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* NAVBAR */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 50px;
+    height: 80px;
+    background: linear-gradient(90deg, #2bb3a3 0%, #1f8f82 100%);
+    position: relative;
+    z-index: 999;
+}
+
+.logo {
+    color: #2bb3a3; /* hijau logo */
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* Logo image sizing inside navbar */
+.logo img {
+    width: auto;
+    display: block;
+    max-height: 56px; /* agar tidak melebihi navbar */
+}
+
+/* Hamburger button */
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 8px 12px;
+    transition: transform 0.2s ease, color 0.2s ease;
+    line-height: 1;
+}
+
+.hamburger:active {
+    transform: scale(0.95);
+}
+
+.hamburger.active {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Slightly smaller on very small screens */
+/* responsive adjustments: reduce navbar and logo height on smaller screens */
+@media (max-width: 900px) {
+    header {
+        height: 72px;
+        padding: 0 30px;
+    }
+    .logo img {
+        height: 50px;
+    }
+}
+
+@media (min-width: 481px) {
+    header nav {
+        display: flex !important;
+        flex-direction: row;
+    }
+    #nav-menu {
+        display: flex !important;
+        position: static !important;
+        background: none !important;
+        flex-direction: row !important;
+        gap: 14px !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+    #nav-menu a {
+        display: inline-block !important;
+        padding: 8px 12px !important;
+        border-bottom: none !important;
+        text-align: left !important;
+        font-size: 15px !important;
+        border-radius: 6px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    header {
+        height: 60px;
+        padding: 0 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .logo img {
+        height: 44px;
+    }
+    .hamburger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1001;
+        position: relative;
+    }
+    #nav-menu {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, #2bb3a3 0%, #1f8f82 100%);
+        padding: 0;
+        display: none !important;
+        flex-direction: column;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        z-index: 1000;
+        overflow-y: auto;
+        gap: 0;
+        max-height: calc(100vh - 60px);
+        width: 100%;
+    }
+    #nav-menu.show {
+        display: flex !important;
+    }
+    #nav-menu a {
+        display: block;
+        padding: 18px 24px;
+        border-radius: 0;
+        font-size: 16px;
+        font-weight: 500;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+        color: white;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        text-align: center;
+    }
+    #nav-menu a:hover,
+    #nav-menu a:active {
+        background-color: rgba(255, 255, 255, 0.25);
+        transform: scale(1.02);
+    }
+}
+
+header nav { 
+    display: flex; 
+    gap: 14px; 
+    align-items: center; 
+}
+
+#nav-menu {
+    display: flex;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+nav a:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+
+
+/* HERO */
+.hero {
+    position: relative;
+    background-image: url("assets/atas.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-color: #111; /* fallback for very small screens while image loads */
+    color: white;
+    text-align: center;
+    padding: 80px 20px;
+    height: 100vh; /* make the banner full viewport height */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Overlay to improve text contrast over the image */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.15));
+    z-index: 0;
+}
+
+/* keep hero content above the overlay */
+.hero h1,
+.hero p,
+.hero .btn {
+    position: relative;
+    z-index: 1;
+}
+
+/* Improve text readability */
+.hero h1 {
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+.hero p {
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 10px;
+    animation: fadeInUp 1s ease-out;
+}
+
+.hero p {
+    font-size: 20px;
+    margin-bottom: 30px;
+    animation: fadeInUp 1s ease-out 0.3s both;
+}
+
+.hero .btn {
+    animation: fadeInUp 1s ease-out 0.6s both;
+}
+
+@media (max-width: 768px) {
+    .hero h1 {
+        font-size: 36px;
+    }
+    .hero p {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero h1 {
+        font-size: 28px;
+    }
+    .hero p {
+        font-size: 16px;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* BUTTON */
+.btn {
+    background-color: #2bb3a3;
+    color: #111111;
+    padding: 10px 25px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: #1f8f82;
+    color: white;
+}
+
+/* Button size variants + smoother appearance */
+.btn { padding: 10px 18px; font-size: 15px; border: 0; cursor: pointer; }
+.btn.small { padding: 6px 10px; font-size: 13px; }
+.btn:active { transform: translateY(1px); }
+
+/* Card typography and spacing refinements */
+.card h3 { font-size: 18px; margin-bottom: 8px; color: #0f3a36; }
+.card p { color: #444; line-height: 1.5; margin-top: 6px; }
+.service-status { font-weight:700; font-size:13px; }
+
+/* Vehicle card hover */
+.vehicle-card { transition: transform 160ms ease, box-shadow 160ms ease; }
+.vehicle-card:hover { transform: translateY(-4px); box-shadow: 0 10px 26px rgba(0,0,0,0.08); }
+
+/* Ensure logo aligns nicely */
+.logo { display:flex; align-items:center; }
+.logo img { display:block; max-height:56px; }
+
+/* WhatsApp FAB image styling */
+.whatsapp-fab { position: fixed; right: 18px; bottom: 86px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#fff; box-shadow:0 8px 22px rgba(0,0,0,0.12); z-index:10001; overflow:visible; padding:6px; min-width:44px; min-height:44px; }
+.whatsapp-fab img { display:block; object-fit:contain; max-width:100%; max-height:100%; }
+@media (max-width:480px){ .whatsapp-fab{ right:12px; bottom:96px; padding:6px; min-width:40px; min-height:40px; } .whatsapp-fab img{ max-width:100%; max-height:100%; } }
+
+/* Fix WhatsApp FAB appearance (prevent icon cropping, ensure proper size & stacking) */
+.whatsapp-fab {
+    position: fixed !important;
+    right: 18px;
+    bottom: 86px;
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.14) !important;
+    background: #fff !important;
+    z-index: 10001 !important;
+    overflow: visible !important;
+}
+.whatsapp-fab svg { width: 28px; height: 28px; display: block; }
+@media (max-width: 480px) {
+    .whatsapp-fab { right: 12px; bottom: 96px; width: 50px; height:50px; }
+    .whatsapp-fab svg { width:24px; height:24px; }
+}
+
+/* Ensure the icon has breathing room so it isn't clipped by the circular container */
+.whatsapp-fab {
+    padding: 8px !important;
+    box-sizing: content-box !important;
+}
+.whatsapp-fab > svg { display:block !important; margin:0 !important; }
+.whatsapp-fab svg { width:22px !important; height:22px !important; }
+@media (max-width:480px){ .whatsapp-fab { padding:6px !important; } .whatsapp-fab svg { width:20px !important; height:20px !important; } }
+
+/* SECTION */
+.section {
+    padding: 60px 80px;
+    text-align: center;
+}
+
+@media (max-width: 1024px) {
+    .section {
+        padding: 50px 40px;
+    }
+}
+
+@media (max-width: 768px) {
+    .section {
+        padding: 40px 20px;
+    }
+}
+
+/* reveal on scroll */
+.section {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 560ms ease, transform 560ms ease;
+}
+.section.in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.section h2 {
+    margin-bottom: 20px;
+    color: #111111;
+}
+
+/* CARD */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    justify-items: center;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    width: 100%;
+    max-width: 340px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-top: 4px solid #2bb3a3;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* TESTIMONI */
+.testimoni .card p {
+    font-style: italic;
+}
+
+/* KONTAK */
+.kontak .btn {
+    display: inline-block;
+    margin-top: 15px;
+}
+
+/* FOOTER */
+footer {
+    background-color: #111111;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+footer p {
+    margin-bottom: 10px;
+}
+
+footer .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+}
+
+@media (max-width: 480px) {
+    footer .footer-links {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+footer .footer-links a {
+    color: #2bb3a3;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+footer .footer-links a:hover {
+    text-decoration: underline;
+}
+
+/* FEEDBACK / KOMENTAR */
+.feedback-section {
+    padding: 40px 80px;
+    background: linear-gradient(180deg, rgba(43,170,158,0.04), rgba(0,0,0,0.00));
+}
+.feedback-form {
+    max-width: 820px;
+    margin: 10px auto 24px auto;
+    text-align: left;
+}
+.feedback-form .form-row {
+    margin-bottom: 12px;
+}
+.feedback-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: #111111;
+    font-weight: 600;
+}
+.feedback-form input[type="text"],
+.feedback-form textarea,
+.feedback-form select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 6px;
+    font-size: 14px;
+}
+.feedback-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+.feedback-form .inline-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+.feedback-form .inline-row label {
+    width: 120px;
+    margin-bottom: 0;
+}
+.feedback-form .inline-row select {
+    width: 160px;
+}
+
+.feedback-list {
+    max-width: 900px;
+    margin: 0 auto 60px auto;
+    display: grid;
+    gap: 12px;
+}
+.feedback-item {
+    background: white;
+    padding: 14px 16px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(31,31,31,0.06);
+    border-left: 6px solid #2bb3a3;
+}
+.feedback-item .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.feedback-item .meta .name {
+    font-weight: 700;
+    color: #111;
+}
+.feedback-item .meta .date {
+    font-size: 12px;
+    color: #555;
+}
+.feedback-item .rating {
+    color: #1f8f82;
+    font-weight: 700;
+}
+.feedback-item p {
+    color: #222;
+    line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+    .feedback-section { padding: 30px 20px; }
+    .feedback-form .inline-row { flex-direction: column; align-items: stretch; }
+    .feedback-form .inline-row label { width: auto; }
+}
+
+/* MAP STYLES */
+.map-container {
+    max-width: 900px;
+    height: 420px;
+    margin: 20px auto 36px auto;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    background: #eee;
+}
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+.map-note {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+    .map-container { height: 320px; }
+}
+
+@media (max-width: 480px) {
+    .map-container { height: 260px; }
+}
+
+/* extra layout for team, gallery, pricing */
+.team .card-container, .gallery .card-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.team .card, .gallery .card {
+    width: 280px;
+}
+.pricing .card-container .card {
+    width: 220px;
+    text-align: center;
+}
+
+/* highlight active nav link */
+header nav a.active {
+    background: rgba(0,0,0,0.08);
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+/* back to top button */
+.back-to-top {
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: linear-gradient(180deg,#2bb3a3,#1f8f82);
+    display: grid;
+    place-items: center;
+    color: white;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    cursor: pointer;
+    opacity: 0; transform: translateY(12px); transition: opacity 260ms ease, transform 260ms ease;
+    z-index: 9999;
+}
+.back-to-top.show { opacity: 1; transform: translateY(0); }
+.back-to-top svg { width: 18px; height: 18px; }
+
+/* Modal / Booking form styles */
+.modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 10000; padding: 12px; }
+.modal > div { background: #fff; padding: 22px; width: 100%; max-width: 720px; border-radius: 12px; box-shadow: 0 12px 34px rgba(0,0,0,0.18); overflow:auto; }
+.modal h3 { margin-bottom: 12px; font-size:20px; color:#0b3f36; }
+.modal form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; align-items: start; }
+.modal form .full { grid-column: 1 / -1; }
+.modal label { display: block; font-weight: 700; color: #222; margin-bottom: 6px; font-size: 14px; }
+.modal input[type="text"], .modal input[type="datetime-local"], .modal input[type="tel"], .modal select, .modal textarea { width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.12); border-radius: 8px; font-size: 14px; }
+.modal textarea { min-height: 90px; resize: vertical; }
+.modal .actions { grid-column: 1 / -1; display:flex; gap:10px; justify-content:flex-end; margin-top:8px; }
+.modal .note { font-size:13px; color:#666; margin-top:6px; }
+
+/* Modal specific tweaks for admin vehicle form */
+.modal input[type=file] { border: 1px dashed rgba(0,0,0,0.08); padding:8px; border-radius:6px; }
+.modal #v_image_preview img { max-width:220px; max-height:140px; border-radius:8px; display:block; }
+.modal .btn { min-width:92px; }
+
+@media (max-width: 720px){
+    .modal > div { max-width: 92%; padding:14px; }
+    .modal form { grid-template-columns: 1fr; }
+    .modal .actions { justify-content: stretch; }
+    .modal .actions .btn { flex:1; }
+}
+
+@media (max-width: 720px){
+    .modal form { grid-template-columns: 1fr; }
+    .modal > div { padding: 14px; }
+}
+
+/* Modal specific tweaks for admin vehicle form */
+.modal input[type=file] { border: 1px dashed rgba(0,0,0,0.08); padding:8px; border-radius:6px; }
+.modal #v_image_preview img { max-width:220px; max-height:140px; border-radius:8px; display:block; }
+.modal .btn { min-width:92px; }
+
+@media (max-width: 720px){
+    .modal > div { max-width: 92%; padding:14px; }
+    .modal form { grid-template-columns: 1fr; }
+    .modal .actions { justify-content: stretch; }
+    .modal .actions .btn { flex:1; }
+}
+
+@media (max-width: 720px){
+    .modal form { grid-template-columns: 1fr; }
+    .modal > div { padding: 14px; }
+}
+
+/* vehicle card tweaks */
+.card .vehicle-availability { font-size:13px; font-weight:700; }
+.card.unavailable { opacity: 0.7; filter: grayscale(0.15); }
+
+/* vehicle list (per-service) */
+.vehicle-list { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start; }
+.vehicle-card { min-width:140px; max-width:180px; background:#fff; padding:8px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.06); display:flex; flex-direction:column; gap:6px; }
+.vehicle-card .vehicle-thumb img, .vehicle-card .vehicle-thumb { width:100%; height:90px; border-radius:8px; object-fit:cover; background:#f8f8f8; display:block; box-shadow: 0 6px 18px rgba(31,31,31,0.04); border: 1px solid rgba(0,0,0,0.04); padding:4px; }
+.vehicle-card .vehicle-availability { font-size:13px; font-weight:700; }
+@media (max-width:480px) { .vehicle-card { min-width:120px; max-width:140px; } }
+
+/* Profil image responsiveness */
+.profil-image img {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    display: block;
+    margin: 10px auto;
+}
+
+@media (max-width: 768px) {
+    .profil-image img {
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .profil-image img {
+        max-width: 250px;
+    }
+}
+
+/* Admin-specific thumbnail and order proof tweaks */
+.admin-vehicle-thumb img { width:88px; height:56px; object-fit:cover; border-radius:8px; display:block; box-shadow: 0 6px 18px rgba(31,31,31,0.04); border:1px solid rgba(0,0,0,0.06); }
+.order-proof img { max-width:220px; border:1px solid rgba(0,0,0,0.08); border-radius:8px; display:block; box-shadow: 0 8px 22px rgba(0,0,0,0.06); }
+.admin-action-btn { margin-left:8px; }
+/* Portrait orientation adjustments for mobile */
+@media (orientation: portrait) and (max-width: 480px) {
+    .hero {
+        height: auto; /* Change from 100vh to auto for better portrait fit */
+        padding: 60px 20px; /* Reduce padding for portrait */
+        min-height: 60vh; /* Ensure minimum height for visual appeal */
+    }
+    .hero h1 {
+        font-size: 28px; /* Smaller font for portrait */
+    }
+    .hero p {
+        font-size: 16px; /* Smaller font for portrait */
+    }
+    .section {
+        padding: 30px 20px; /* Reduce section padding for portrait */
+    }
+    .card-container {
+        grid-template-columns: 1fr; /* Single column for portrait */
+        gap: 15px;
+    }
+    .card {
+        max-width: none; /* Allow full width in portrait */
+        padding: 20px; /* Slightly reduce padding for better fit */
+    }
+    .card h3 {
+        font-size: 16px; /* Adjust heading size */
+    }
+    .card p {
+        font-size: 14px; /* Adjust paragraph size */
+    }
+    .feedback-section {
+        padding: 30px 20px;
+    }
+    .map-container {
+        height: 250px; /* Shorter map for portrait */
+    }
+    /* For mobile portrait, keep hamburger and hide nav by default, toggle with JS */
+    .hamburger {
+        display: block;
+    }
+    #nav-menu {
+        display: none !important; /* Hidden by default, shown on toggle */
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        background: linear-gradient(135deg, #2bb3a3 0%, #1f8f82 100%);
+        padding: 0;
+        overflow-y: auto;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        max-height: calc(100vh - 60px);
+        width: 100%;
+    }
+    #nav-menu.show {
+        display: flex !important;
+    }
+    #nav-menu a {
+        display: block;
+        padding: 18px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        text-align: center;
+    }
+    .btn {
+        padding: 12px 20px; /* Slightly larger buttons for touch */
+        font-size: 16px; /* Prevent zoom on iOS */
+    }
+    .modal > div {
+        max-width: 95%; /* More width on portrait */
+        padding: 16px;
+    }
+    .modal form {
+        grid-template-columns: 1fr; /* Single column form */
+    }
+}
+
+/* For tablet portrait, show nav without hamburger */
+@media (orientation: portrait) and (min-width: 481px) and (max-width: 768px) {
+    .hero {
+        height: auto;
+        padding: 70px 30px;
+        min-height: 65vh;
+    }
+    .hero h1 {
+        font-size: 32px;
+    }
+    .hero p {
+        font-size: 17px;
+    }
+    .section {
+        padding: 40px 30px;
+    }
+    .card-container {
+        grid-template-columns: 1fr; /* Single column for smaller tablets */
+        gap: 18px;
+    }
+    .card {
+        max-width: none;
+        padding: 22px;
+    }
+    .feedback-section {
+        padding: 35px 30px;
+    }
+    .map-container {
+        height: 280px;
+    }
+    /* Show nav menu vertically without hamburger */
+    header nav {
+        display: flex !important;
+        position: static;
+        flex-direction: column;
+        gap: 4px;
+        background: transparent;
+        padding: 0;
+    }
+    .hamburger {
+        display: none;
+    }
+    .btn {
+        padding: 10px 18px;
+        font-size: 15px;
+    }
+    .modal > div {
+        max-width: 90%;
+        padding: 18px;
+    }
+    .modal form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Additional adjustments for tablet portrait */
+@media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
+    .hero {
+        height: auto;
+        padding: 80px 40px;
+        min-height: 70vh;
+    }
+    .hero h1 {
+        font-size: 36px;
+    }
+    .hero p {
+        font-size: 18px;
+    }
+    .section {
+        padding: 50px 40px;
+    }
+    .card-container {
+        grid-template-columns: repeat(2, 1fr); /* Two columns for tablet portrait */
+        gap: 20px;
+    }
+    .card {
+        max-width: none;
+    }
+    .map-container {
+        height: 350px;
+    }
+    .feedback-section {
+        padding: 40px 40px;
+    }
+    /* Nav remains horizontal as in landscape */
+    .hamburger {
+        display: none;
+    }
+    header nav {
+        display: flex;
+        flex-direction: row;
+    }
+}

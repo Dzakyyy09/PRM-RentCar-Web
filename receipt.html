@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Struk Pemesanan — PRM RentCar</title>
+  <link rel="stylesheet" href="style css.css">
+  <style>
+    .receipt{max-width:720px;margin:18px auto;padding:18px;border:1px solid #ccc;background:#fff}
+    .receipt h2{text-align:center}
+    .receipt .row{display:flex;justify-content:space-between}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script src="app.js"></script>
+<script>
+(function(){
+  function qs(s){ return document.querySelector(s); }
+  function getParam(name){ const u = new URL(location.href); return u.searchParams.get(name); }
+  const id = getParam('id');
+  const orders = window.prmOrders.load();
+  const ord = orders.find(o=>o.id===id);
+  const root = document.getElementById('root');
+  if(!ord){ root.innerHTML = '<p>Order tidak ditemukan.</p>'; } else {
+    const cancelBtnHtml = ord.status === 'pending' ? '<button id="cancelOrder" class="btn" style="margin-right:8px;background:#e55;color:#fff">Batalkan Pesanan</button>' : '';
+    root.innerHTML = `<div class="receipt">
+      <h2>STRUK PEMESANAN — PRM RentCar</h2>
+      <div class="row"><div><strong>ID:</strong> ${ord.id}</div><div><strong>Tanggal:</strong> ${new Date(ord.created).toLocaleString()}</div></div>
+      <hr>
+      <p><strong>Pemesan:</strong> ${ord.fullname} — ${ord.phone}</p>
+      <p><strong>Layanan:</strong> ${ord.service}</p>
+      <p><strong>Jemput:</strong> ${ord.pickup} — ${ord.pickup_location}</p>
+      <p><strong>Kembali:</strong> ${ord.return}</p>
+      <p><strong>Catatan:</strong> ${ord.notes || '-'}</p>
+      <p><strong>Metode Pembayaran:</strong> ${ord.payment}</p>
+      <p><strong>Status:</strong> ${ord.status}</p>
+      ${ord.payment_proof? '<div><strong>Bukti Pembayaran:</strong><div><img src="'+ord.payment_proof+'" style="max-width:320px;border:1px solid #ccc;margin-top:6px"></div></div>':''}
+      <hr>
+      <p style="text-align:center;margin-top:12px">${cancelBtnHtml}<button id="doPrint" class="btn">Cetak / Print</button></p>
+    </div>`;
+    document.getElementById('doPrint').addEventListener('click', ()=> window.print());
+    const cancelBtn = document.getElementById('cancelOrder');
+    if(cancelBtn){ cancelBtn.addEventListener('click', function(){ if(!confirm('Batalkan pesanan ini?')) return; try{ const orders = window.prmOrders.load(); const idx = orders.findIndex(x=>x.id===ord.id); if(idx===-1) return alert('Order tidak ditemukan'); orders[idx].status = 'cancelled'; // release vehicle if any
+            const o = orders[idx]; if(o.vehicle && o.vehicle.id){ const vs = JSON.parse(localStorage.getItem('prm_vehicles_v1')||'[]'); const vIdx = vs.findIndex(v=>v.id===o.vehicle.id); if(vIdx!==-1){ vs[vIdx].available = true; localStorage.setItem('prm_vehicles_v1', JSON.stringify(vs)); } }
+            window.prmOrders.save(orders); alert('Pesanan dibatalkan.'); location.reload(); }catch(e){ console.error(e); alert('Gagal membatalkan pesanan.'); } }); }
+  }
+})();
+</script>
+</body>
+</html>

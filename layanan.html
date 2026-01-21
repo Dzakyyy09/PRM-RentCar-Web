@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRM RentCar — Layanan</title>
+    <link rel="stylesheet" href="style css.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <a href="index.html"><img src="assets/logo rentcar.png" alt="RentalMobil logo"></a>
+    </div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <nav id="nav-menu">
+        <a href="index.html">Beranda</a>
+        <a href="profil.html">Profil</a>
+        <a href="layanan.html">Layanan</a>
+        <a href="kontak.html">Kontak</a>
+        <a href="feedback.html">Feedback</a>
+    </nav>
+</header>
+
+<section id="layanan" class="section layanan">
+    <h1>Layanan Kami</h1>
+    <!-- Armada list removed (vehicles are shown per-service under each card) -->
+    <div class="card-container">
+        <div class="card" data-service-id="service-angkutan">
+            <h3>Angkutan <span class="service-status" style="font-size:12px;margin-left:8px;color:green">(Tersedia)</span></h3>
+            <div style="font-weight:700;color:#111;margin-top:8px">Harga: Rp250.000 / hari</div>
+            <p>Armada untuk keperluan harian, pengiriman, dan logistik ringan. Tersedia opsi sopir atau tanpa sopir.</p>
+            <div class="vehicle-list" data-for-service="service-angkutan" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
+            <ul>
+                <li>Harga mulai dari Rp250.000 / hari</li>
+                <li>Durasi sewa fleksibel</li>
+            </ul>
+            <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="btn add-to-cart" data-name="Angkutan" data-service="service-angkutan" data-price="250000">Tambah ke Keranjang</button>
+                <button class="btn book-now" data-name="Angkutan" data-service="service-angkutan" data-price="250000">Pesan Sekarang</button>
+            </div>
+        </div>
+
+        <div class="card" data-service-id="service-travel">
+            <h3>Travel Antar Kota <span class="service-status" style="font-size:12px;margin-left:8px;color:green">(Tersedia)</span></h3>
+            <div style="font-weight:700;color:#111;margin-top:8px">Harga: Rp600.000 (per rute)</div>
+            <p>Perjalanan antar kota dengan armada yang nyaman, tersedia paket one-way atau pulang-pergi.</p>
+            <div class="vehicle-list" data-for-service="service-travel" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
+            <ul>
+                <li>Harga berdasarkan rute dan jarak</li>
+                <li>Termasuk sopir berlisensi</li>
+            </ul>
+            <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="btn add-to-cart" data-name="Travel Antar Kota" data-service="service-travel" data-price="600000">Tambah ke Keranjang</button>
+                <button class="btn book-now" data-name="Travel Antar Kota" data-service="service-travel" data-price="600000">Pesan Sekarang</button>
+            </div>
+        </div>
+
+        <div class="card" data-service-id="service-event">
+            <h3>Acara Spesial <span class="service-status" style="font-size:12px;margin-left:8px;color:green">(Tersedia)</span></h3>
+            <div style="font-weight:700;color:#111;margin-top:8px">Harga: Rp1.000.000 (paket/event)</div>
+            <p>Penyewaan untuk pernikahan, acara perusahaan, wisata grup, dan kebutuhan custom lainnya.</p>
+            <div class="vehicle-list" data-for-service="service-event" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
+            <ul>
+                <li>Paket khusus untuk event (termasuk dekorasi opsional)</li>
+                <li>Koordinasi waktu jemput dan pengembalian</li>
+            </ul>
+            <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="btn add-to-cart" data-name="Acara Spesial" data-service="service-event" data-price="1000000">Tambah ke Keranjang</button>
+                <button class="btn book-now" data-name="Acara Spesial" data-service="service-event" data-price="1000000">Pesan Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+
+    <section class="section">
+        <h3>Cara Pesan</h3>
+        
+        
+            <p>1. Pilih layanan dan tanggal yang diinginkan</p>
+            <p>2. Hubungi kami via WhatsApp atau isi formulir di halaman Kontak</p>
+            <p>3. Konfirmasi pembayaran dan detail sopir (jika perlu)</p>
+        </ol>
+    </section>
+
+    <section class="section pricing">
+        <h3>Estimasi Harga (Contoh)</h3>
+        <div class="card-container">
+            <div class="card">
+                <h4>Ekonomi</h4>
+                <p>Rp250.000 / hari</p>
+            </div>
+            <div class="card">
+                <h4>Standar</h4>
+                <p>Rp400.000 / hari</p>
+            </div>
+            <div class="card">
+                <h4>Premium</h4>
+                <p>Rp700.000 / hari</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<footer>
+    <p>© PRM RentCar</p>
+    <div class="footer-links">
+        <a href="kontak.html">Kontak</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="profil.html">Tentang Kami</a>
+    </div>
+</footer>
+
+<script src="app.js"></script>
+
+<script>
+// Layanan booking + cart
+(function(){
+    function qs(s){ return document.querySelector(s); }
+    function qsa(s){ return Array.from(document.querySelectorAll(s)); }
+
+    // Service availability persisted in localStorage so admin can toggle
+    const SERVICES_KEY = 'prm_services_v1';
+    const DEFAULT_SERVICES = [
+        { id: 'service-angkutan', name: 'Angkutan', available: true, price: 250000 },
+        { id: 'service-travel', name: 'Travel Antar Kota', available: true, price: 600000 },
+        { id: 'service-event', name: 'Acara Spesial', available: true, price: 1000000 }
+    ];
+    const VEHICLES_KEY = 'prm_vehicles_v1';
+    function loadVehicles(){ 
+        try{ 
+            let raw = localStorage.getItem(VEHICLES_KEY); 
+            if(!raw){ 
+                // Initialize with default vehicles
+                const DEFAULT = [
+                    { id: 'v-001', name: 'Avanza - B 1234 AB', available: true, services: ['service-event','service-angkutan'], type: 'Ekonomi', image: 'assets/atas.jpg' },
+                    { id: 'v-002', name: 'Xenia - B 2345 BC', available: true, services: ['service-event','service-angkutan','service-travel'], type: 'Ekonomi', image: 'assets/xen.jpg' },
+                    { id: 'v-003', name: 'Innova - B 3456 CD', available: true, services: ['service-event','service-travel'], type: 'Standar', image: 'assets/innova.jpg' },
+                    { id: 'v-004', name: 'Hiace - B 4567 DE', available: true, services: ['service-travel'], type: 'Premium', image: 'assets/ac.jpg' },
+                    { id: 'v-005', name: 'Pick Up - B 5678 EF', available: true, services: ['service-angkutan'], type: 'Standar', image: 'assets/pick up.jpg' },
+                    { id: 'v-006', name: 'Pajero - B 6789 FG', available: true, services: ['service-event','service-travel'], type: 'Premium', image: 'assets/jero.jpg' }
+                ];
+                localStorage.setItem(VEHICLES_KEY, JSON.stringify(DEFAULT));
+                return DEFAULT;
+            } 
+            return JSON.parse(raw); 
+        }catch(e){ return []; } 
+    }
+    function renderVehicles(){
+        const list = loadVehicles();
+        // optional global armada list if present
+        const armadaEl = document.getElementById('armadaList');
+        if(armadaEl){
+            if(!list || list.length===0){ armadaEl.innerHTML = '<p>Tidak ada armada terdaftar.</p>'; }
+            else { armadaEl.innerHTML = list.map(v=>`<div class="card" style="padding:10px"><h4>${v.name}</h4><div style="font-size:13px;color:${v.available? 'green':'red'}">${v.available? 'Tersedia':'Tidak Tersedia'}</div></div>`).join(''); }
+        }
+
+        // render vehicles per service into the .vehicle-list containers
+        document.querySelectorAll('.vehicle-list').forEach(container => {
+            const sid = container.dataset.forService;
+            const matches = Array.isArray(list) ? list.filter(v => Array.isArray(v.services) ? v.services.includes(sid) : false) : [];
+            if(!matches || matches.length === 0){
+                container.innerHTML = '<div style="padding:6px;color:#555">Belum ada armada untuk layanan ini.</div>';
+            } else {
+                const slideshowId = 'slideshow-' + sid;
+                container.innerHTML = `<div id="${slideshowId}" class="vehicle-slideshow" style="position:relative;width:100%;height:200px;overflow:hidden;border-radius:6px;border:1px solid #eee;">` + matches.map((v, idx) => {
+                    const avail = v.available ? 'Tersedia' : 'Penuh';
+                    const imgHtml = v.image ? `<img src="${v.image}" alt="${v.name}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="width:100%;height:100%;background:#f2f2f2;display:flex;align-items:center;justify-content:center;color:#888;">No Image</div>`;
+                    return `<div class="slide" style="position:absolute;top:0;left:0;width:100%;height:100%;display:${idx === 0 ? 'block' : 'none'};">
+                        ${imgHtml}
+                        <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);color:#fff;padding:6px 12px;border-radius:4px;font-size:14px;text-align:center;max-width:90%;">${v.name} - ${v.type || 'Tidak ada tipe'} (${avail})</div>
+                    </div>`;
+                }).join('') + `<button class="prev" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:#fff;border:none;padding:10px;border-radius:50%;cursor:pointer;font-size:18px;">&#10094;</button><button class="next" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:#fff;border:none;padding:10px;border-radius:50%;cursor:pointer;font-size:18px;">&#10095;</button></div>`;
+                // Add slideshow script
+                const slideshowEl = container.querySelector('#' + slideshowId);
+                if (slideshowEl) {
+                    const slides = slideshowEl.querySelectorAll('.slide');
+                    const prevBtn = slideshowEl.querySelector('.prev');
+                    const nextBtn = slideshowEl.querySelector('.next');
+                    let currentSlide = 0;
+                    let autoSlide = null;
+                    function showSlide(index) {
+                        slides.forEach((slide, i) => slide.style.display = i === index ? 'block' : 'none');
+                    }
+                    function nextSlide() {
+                        currentSlide = (currentSlide + 1) % slides.length;
+                        showSlide(currentSlide);
+                    }
+                    function prevSlide() {
+                        currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                        showSlide(currentSlide);
+                    }
+                    if (slides.length > 1) {
+                        nextBtn.addEventListener('click', () => {
+                            nextSlide();
+                            resetAuto();
+                        });
+                        prevBtn.addEventListener('click', () => {
+                            prevSlide();
+                            resetAuto();
+                        });
+                        function resetAuto() {
+                            clearInterval(autoSlide);
+                            autoSlide = setInterval(nextSlide, 5000);
+                        }
+                        autoSlide = setInterval(nextSlide, 5000);
+                    } else {
+                        prevBtn.style.display = 'none';
+                        nextBtn.style.display = 'none';
+                    }
+                }
+            }
+        });
+    }
+    // re-render vehicles on storage changes (when admin updates in another tab)
+    window.addEventListener('storage', function(e){ if(e.key===VEHICLES_KEY || e.key===SERVICES_KEY) { renderVehicles(); applyAvailability(); renderCartCount(); } });
+    function loadServices(){ try{ const raw = localStorage.getItem(SERVICES_KEY); if(!raw) { localStorage.setItem(SERVICES_KEY, JSON.stringify(DEFAULT_SERVICES)); return DEFAULT_SERVICES; } return JSON.parse(raw); }catch(e){ return DEFAULT_SERVICES; } }
+    function saveServices(list){ localStorage.setItem(SERVICES_KEY, JSON.stringify(list)); }
+    function findService(id){ return loadServices().find(s=>s.id===id); }
+        function applyAvailability(){ const list = loadServices(); const vehicles = loadVehicles(); list.forEach(s => {
+            // card may be on h3 or container; find nearest card
+            const card = document.querySelector(`[data-service-id="${s.id}"]`) || document.querySelector(`#layanan [data-service-id="${s.id}"]`);
+            let container = card;
+            if(container && container.tagName === 'H3') container = container.closest('.card');
+            if(!container) container = document.querySelector(`.card[data-service-id="${s.id}"]`);
+            if(!container) return;
+            const statusEl = container.querySelector('.service-status');
+            const btns = container.querySelectorAll('.add-to-cart, .book-now');
+                // count available vehicles for this service
+                const svcVehicles = Array.isArray(vehicles) ? vehicles.filter(v=> Array.isArray(v.services) && v.services.includes(s.id)) : [];
+                const availCount = svcVehicles.filter(v=>v.available).length;
+                if(s.available){ if(statusEl){ statusEl.textContent = `(Tersedia — ${availCount} armada)`; statusEl.style.color='green'; } btns.forEach(b=> b.disabled=false); container.classList.remove('unavailable'); } else { if(statusEl){ statusEl.textContent='(Tidak Tersedia)'; statusEl.style.color='red'; } btns.forEach(b=> b.disabled=true); container.classList.add('unavailable'); }
+    }); }
+
+    function renderCartCount(){
+        const items = window.prmCart.load();
+        // update floating cart fab if present
+        const cartCountEl = document.getElementById('prm-cart-count');
+        if(cartCountEl){ cartCountEl.textContent = items.length; }
+        // legacy: fallback to cartBar if present
+        let bar = document.getElementById('cartBar');
+        if(bar){ bar.innerHTML = `<strong>Keranjang</strong>: ${items.length} item <button id="viewCart" class="btn" style="margin-left:8px">Lihat Keranjang</button>`; const viewBtn = document.getElementById('viewCart'); if(viewBtn) viewBtn.addEventListener('click', showCartModal); }
+    }
+
+    function showCartModal(){
+        const items = window.prmCart.load();
+        const modal = document.createElement('div'); modal.className='modal'; modal.style.position='fixed'; modal.style.left=0; modal.style.top=0; modal.style.right=0; modal.style.bottom=0; modal.style.background='rgba(0,0,0,0.4)'; modal.style.display='flex'; modal.style.alignItems='center'; modal.style.justifyContent='center'; modal.style.zIndex=10000;
+        const box = document.createElement('div'); box.style.background='#fff'; box.style.padding='18px'; box.style.maxWidth='720px'; box.style.width='94%'; box.style.maxHeight='80%'; box.style.overflow='auto';
+        if(!items || items.length===0){
+            box.innerHTML = `<h3>Keranjang (0)</h3><p>Tidak ada yang dimasukkan ke keranjang.</p><div style="margin-top:12px"><button id="closeCart" class="btn">Tutup</button></div>`;
+            modal.appendChild(box);
+            document.body.appendChild(modal);
+            box.querySelector('#closeCart').addEventListener('click', ()=>{ modal.remove(); });
+            return;
+        }
+
+        // build list with checkboxes and total
+        const listHtml = items.map((it,idx)=>{
+            const svcName = it.serviceId ? ( (function(){ try{ const s = loadServices().find(ss=>ss.id===it.serviceId); return s? s.name : it.serviceId;}catch(e){return it.serviceId;} })() ) : '';
+            return `<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed #eee"><input type="checkbox" class="cart-item-check" data-idx="${idx}" checked><div style="flex:1"><strong>${it.name}</strong><div style="font-size:13px;color:#555">${svcName? svcName + ' • ': ''}${it.price>0?('Rp'+it.price.toLocaleString()):'Harga tergantung'}</div></div><button class="btn small remove-from-cart" data-idx="${idx}" style="margin-left:8px;background:#e55;color:#fff">Hapus</button></div>`;
+        }).join('');
+        box.innerHTML = `<h3>Keranjang (${items.length})</h3><div id="cartList">${listHtml}</div><div style="margin-top:12px"><strong>Total: <span id="cartTotal">-</span></strong></div><div style="margin-top:12px"><button id="checkoutSelected" class="btn">Pesan Terpilih</button> <button id="checkoutAll" class="btn">Pesan Semua</button> <button id="closeCart" class="btn">Tutup</button></div>`;
+        modal.appendChild(box);
+        document.body.appendChild(modal);
+
+        const totalEl = box.querySelector('#cartTotal');
+        function computeTotal(){ const checks = box.querySelectorAll('.cart-item-check'); let total = 0; checks.forEach(ch=>{ if(ch.checked){ const idx = Number(ch.dataset.idx); const it = items[idx]; if(it && it.price) total += Number(it.price||0); } }); totalEl.textContent = 'Rp' + total.toLocaleString(); }
+        computeTotal();
+
+        box.querySelectorAll('.cart-item-check').forEach(ch=> ch.addEventListener('change', computeTotal));
+        // remove handlers
+        box.querySelectorAll('.remove-from-cart').forEach(btn=> btn.addEventListener('click', function(){ const idx = Number(this.dataset.idx); window.prmCart.remove(idx); // re-render modal
+            modal.remove(); showCartModal(); }));
+        box.querySelector('#closeCart').addEventListener('click', ()=>{ modal.remove(); });
+        box.querySelector('#checkoutAll').addEventListener('click', ()=>{ modal.remove(); openBookingForm(items); });
+        box.querySelector('#checkoutSelected').addEventListener('click', ()=>{
+            const checks = box.querySelectorAll('.cart-item-check'); const sel = [];
+            checks.forEach(ch=>{ if(ch.checked){ const idx = Number(ch.dataset.idx); sel.push(items[idx]); } });
+            if(sel.length===0){ alert('Pilih minimal satu item.'); return; }
+            modal.remove(); openBookingForm(sel);
+        });
+    }
+
+    // respond to floating cart FAB created in app.js
+    window.addEventListener('prm-open-cart', function(){ showCartModal(); });
+
+    function openBookingForm(selectedItemsOrSingle){
+        const selected = Array.isArray(selectedItemsOrSingle)? selectedItemsOrSingle : [selectedItemsOrSingle];
+        const modal = document.createElement('div'); modal.className='modal'; modal.style.position='fixed'; modal.style.left=0; modal.style.top=0; modal.style.right=0; modal.style.bottom=0; modal.style.background='rgba(0,0,0,0.4)'; modal.style.display='flex'; modal.style.alignItems='center'; modal.style.justifyContent='center'; modal.style.zIndex=10001;
+        const box = document.createElement('div'); box.style.background='#fff'; box.style.padding='18px'; box.style.maxWidth='720px'; box.style.width='94%'; box.style.maxHeight='90%'; box.style.overflow='auto';
+        box.innerHTML = `<h3>Form Booking</h3>
+            <form id="bookingForm">
+            <div class="full"><label>Nama lengkap</label><input required name="fullname" placeholder="Contoh: Gilang Avandi Ramadhan"></div>
+            <div class="full"><label>Nomor telepon pemesan</label><input required name="phone" placeholder="Contoh: 08123456789"></div>
+            <div><label>Tanggal & Waktu Jemput</label><input required type="datetime-local" name="pickup"></div>
+            <div><label>Tanggal & Waktu Kembali</label><input required type="datetime-local" name="return"></div>
+            <div class="full"><label>Lokasi Jemput</label><input required name="pickup_location" placeholder="Contoh: Perumahan Permata Indah Blok D No.3"></div>
+            <div class="full"><label>Layanan</label><input name="service" value="${selected.map(s=>s.name).join(', ')}" readonly></div>
+            <div class="full" id="vehicleSelectWrap">
+                <label>Pilih Armada (opsional)</label>
+                <select name="vehicle" id="vehicleSelect">
+                    <option value="">-- Pilih armada (opsional) --</option>
+                </select>
+                <div id="vehicleNote" class="note"></div>
+            </div>
+            <div class="full"><label>Catatan (opsional)</label><textarea name="notes" placeholder="Permintaan khusus, rute, dsb"></textarea></div>
+            <div class="full"><label>Metode Pembayaran</label>
+                <div><label><input type="radio" name="payment" value="cash" checked> Cash</label></div>
+                <div><label><input type="radio" name="payment" value="qris"> QRIS (Gopay, Dana)</label></div>
+                <div><label><input type="radio" name="payment" value="bank"> Transfer Bank</label></div>
+                <div id="paymentDetails" style="margin-top:8px">
+                    <div id="qrisOptions" style="display:none">
+                        <label>Pilih Provider QRIS</label>
+                        <select name="qris_provider">
+                            <option value="gopay">Gopay</option>
+                            <option value="dana">Dana</option>
+                        </select>
+                        <div class="note" style="margin-top:6px"><label>Nomor/ID (contoh: 08123456789)</label><input name="qris_account" placeholder="Contoh: 08123456789"></div>
+                        <div style="margin-top:6px"><label>Unggah bukti (opsional)</label><input type="file" accept="image/*" name="proof"></div>
+                    </div>
+                    <div id="bankOptions" style="display:none">
+                        <label>Pilih Bank</label>
+                        <select name="bank_name">
+                            <option value="bri">BRI</option>
+                            <option value="bca">BCA</option>
+                            <option value="btn">BTN</option>
+                            <option value="mandiri">Mandiri</option>
+                            <option value="bni">BNI</option>
+                            <option value="lainnya">Bank Lainnya</option>
+                        </select>
+                        <div class="note" style="margin-top:6px"><label>Nomor Rekening (contoh: 1234567890)</label><input name="bank_account" placeholder="Contoh: 1234567890"></div>
+                        <div style="margin-top:6px"><label>Nama Pemilik Rekening</label><input name="bank_owner" placeholder="Contoh: Gilang Avandi Ramadhan"></div>
+                        <div style="margin-top:6px"><label>Unggah bukti transfer (opsional)</label><input type="file" accept="image/*" name="proof"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="actions"><button type="submit" class="btn">Kirim Booking</button> <button type="button" id="cancelBooking" class="btn">Batal</button></div>
+            </form>`;
+        modal.appendChild(box); document.body.appendChild(modal);
+        document.body.style.overflow = 'hidden';
+        const form = box.querySelector('#bookingForm');
+        box.querySelectorAll('input[name="payment"]').forEach(el=>el.addEventListener('change', ()=>{
+            const v = box.querySelector('input[name="payment"]:checked').value;
+            const qris = box.querySelector('#qrisOptions');
+            const bank = box.querySelector('#bankOptions');
+            if(qris) qris.style.display = (v==='qris')? 'block':'none';
+            if(bank) bank.style.display = (v==='bank')? 'block':'none';
+        }));
+        // populate vehicle select (filter by service if booking for a specific service)
+        const vehicleSelect = box.querySelector('#vehicleSelect'); const vehicleNote = box.querySelector('#vehicleNote');
+        if(vehicleSelect){ const vehicles = loadVehicles(); const sid = selected.length===1 && selected[0].serviceId ? selected[0].serviceId : (selected.serviceId || (selected.length===0? null : null));
+            let list = vehicles;
+            if(sid){ list = vehicles.filter(v=> Array.isArray(v.services) ? v.services.includes(sid) : true ); }
+            if(!list || list.length===0){ vehicleNote.textContent = 'Belum ada armada terdaftar untuk layanan ini.'; vehicleSelect.innerHTML = '<option value="">-- Tidak ada armada --</option>'; }
+            else { vehicleSelect.innerHTML = '<option value="">-- Pilih armada (opsional) --</option>' + list.map(v=>`<option value="${v.id}" ${v.available? '':'disabled'}>${v.name}${v.available? ' - Tersedia':''}</option>`).join(''); const anyAvail = list.some(v=>v.available); if(!anyAvail) vehicleNote.textContent = 'Saat ini tidak ada armada yang tersedia.'; else vehicleNote.textContent = ''; }
+            // if caller provided a preselected vehicle id, set it
+            const preVid = selected.length===1 && selected[0].vehicleId ? selected[0].vehicleId : null;
+            if(preVid){ try{ vehicleSelect.value = preVid; const selOpt = vehicleSelect.querySelector(`option[value="${preVid}"]`); if(selOpt && selOpt.disabled){ vehicleNote.textContent = 'Armada terpilih saat ini tidak tersedia.'; } }catch(e){} }
+        }
+        box.querySelector('#cancelBooking').addEventListener('click', () => { document.body.style.overflow = ''; modal.remove(); });
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            const fd = new FormData(form);
+            const paymentMethod = fd.get('payment');
+            const order = { id: 'ORD'+Date.now(), created: Date.now(), fullname: fd.get('fullname'), phone: fd.get('phone'), pickup: fd.get('pickup'), return: fd.get('return'), pickup_location: fd.get('pickup_location'), service: fd.get('service'), notes: fd.get('notes'), items: selected, payment: paymentMethod, status: 'pending' };
+            // collect payment extra details
+            if(paymentMethod === 'qris'){
+                order.qris_provider = fd.get('qris_provider');
+                order.qris_account = fd.get('qris_account');
+            } else if(paymentMethod === 'bank'){
+                order.bank_name = fd.get('bank_name');
+                order.bank_account = fd.get('bank_account');
+                order.bank_owner = fd.get('bank_owner');
+            }
+            // include selected vehicle in order object
+            const vehicleId = fd.get('vehicle'); if(vehicleId){ const veh = loadVehicles().find(v=>v.id===vehicleId); if(veh) order.vehicle = { id: veh.id, name: veh.name, available: !!veh.available }; }
+            const proofFile = fd.get('proof');
+            if(proofFile && proofFile.size){
+                const reader = new FileReader();
+                reader.onload = function(){ order.payment_proof = reader.result; window.prmOrders.create(order); if(Array.isArray(selected) && selected.length>0) window.prmCart.clear(); document.body.style.overflow = ''; modal.remove(); alert('Booking terkirim. Admin akan mengkonfirmasi setelah pembayaran.'); renderCartCount(); };
+                reader.readAsDataURL(proofFile);
+            } else {
+                window.prmOrders.create(order);
+                if(Array.isArray(selected) && selected.length>0) window.prmCart.clear();
+                document.body.style.overflow = '';
+                modal.remove();
+                alert('Booking terkirim. Admin akan mengkonfirmasi setelah pembayaran.');
+                renderCartCount();
+            }
+        });
+    }
+
+    // wire buttons with availability check
+    // helper: show vehicle picker modal then call callback with chosen vehicleId (or null)
+    function showVehiclePicker(serviceId, callback){
+        const vehicles = loadVehicles();
+        const list = Array.isArray(vehicles) ? vehicles.filter(v=> Array.isArray(v.services) && v.services.includes(serviceId)) : [];
+        const modal = document.createElement('div'); modal.className='modal'; modal.style.position='fixed'; modal.style.left=0; modal.style.top=0; modal.style.right=0; modal.style.bottom=0; modal.style.background='rgba(0,0,0,0.4)'; modal.style.display='flex'; modal.style.alignItems='center'; modal.style.justifyContent='center'; modal.style.zIndex=10001;
+        const box = document.createElement('div'); box.style.background='#fff'; box.style.padding='18px'; box.style.maxWidth='720px'; box.style.width='94%'; box.style.maxHeight='80%'; box.style.overflow='auto';
+        box.innerHTML = `<h3>Pilih Armada</h3><div id="vp_list" style="display:grid;gap:16px;margin-top:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="vp_confirm" class="btn">Pilih</button><button id="vp_skip" class="btn">Tanpa Armada</button><button id="vp_cancel" class="btn">Batal</button></div>`;
+        modal.appendChild(box); document.body.appendChild(modal);
+        document.body.style.overflow = 'hidden';
+        const wrap = box.querySelector('#vp_list');
+        if(!list || list.length===0){ wrap.innerHTML = '<div style="color:#555">Tidak ada armada untuk layanan ini.</div>'; }
+        else {
+            // Group by type
+            const grouped = {};
+            list.forEach(v => {
+                const type = v.type || 'Lainnya';
+                if (!grouped[type]) grouped[type] = [];
+                grouped[type].push(v);
+            });
+            Object.keys(grouped).forEach(type => {
+                const typeDiv = document.createElement('div');
+                typeDiv.innerHTML = `<h4 style="margin-bottom:8px">${type}</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div>`;
+                const grid = typeDiv.querySelector('div');
+                grouped[type].forEach(v => {
+                    const disabled = !v.available;
+                    const imgHtml = v.image ? `<img src="${v.image}" alt="${v.name}" style="width:100%;height:120px;object-fit:cover;border-radius:6px;margin-bottom:6px">` : `<div style="width:100%;height:120px;border-radius:6px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;color:#888;margin-bottom:6px">No Image</div>`;
+                    const item = document.createElement('label');
+                    item.style.display = 'block';
+                    item.style.border = '1px solid rgba(0,0,0,0.06)';
+                    item.style.borderRadius = '6px';
+                    item.style.padding = '8px';
+                    item.style.cursor = disabled ? 'not-allowed' : 'pointer';
+                    item.innerHTML = `${imgHtml}<input type="radio" name="vp" value="${v.id}" ${disabled ? 'disabled' : ''} style="margin-right:8px"><strong>${v.name}</strong><div style="font-size:13px;color:${v.available ? 'green' : 'red'}">${v.available ? 'Tersedia' : 'Penuh'}</div>`;
+                    grid.appendChild(item);
+                });
+                wrap.appendChild(typeDiv);
+            });
+        }
+        box.querySelector('#vp_cancel').addEventListener('click', () => { document.body.style.overflow = ''; modal.remove(); });
+        box.querySelector('#vp_skip').addEventListener('click', () => { document.body.style.overflow = ''; modal.remove(); callback(null); });
+        box.querySelector('#vp_confirm').addEventListener('click', () => { const sel = box.querySelector('input[name="vp"]:checked'); const vid = sel ? sel.value : null; document.body.style.overflow = ''; modal.remove(); callback(vid); });
+    }
+
+    qsa('.add-to-cart').forEach(function(btn){ btn.addEventListener('click', function(e){ e.stopPropagation(); const name=this.dataset.name; const price=Number(this.dataset.price||0); const serviceId = this.dataset.service; const card = this.closest('.card'); const sid = serviceId || (card && card.getAttribute('data-service-id')) || (card && card.querySelector('h3') && card.querySelector('h3').getAttribute('data-service-id')); const svc = sid? findService(sid) : null; if(svc && !svc.available){ alert('Maaf, layanan saat ini tidak tersedia.'); return; } // choose vehicle then add to cart
+        showVehiclePicker(sid, function(vehicleId){ let vehicleName = null; if(vehicleId){ const v = loadVehicles().find(x=>x.id===vehicleId); if(v) vehicleName = v.name; }
+            const item = { name, price, serviceId: sid };
+            if(vehicleId) item.vehicleId = vehicleId;
+            if(vehicleName) item.vehicleName = vehicleName;
+            window.prmCart.add(item); renderCartCount(); alert(name + (vehicleName? (' — ' + vehicleName) : '') + ' ditambahkan ke keranjang.'); }); }); });
+
+    qsa('.book-now').forEach(function(btn){ btn.addEventListener('click', function(e){ e.stopPropagation(); const name=this.dataset.name; const price=Number(this.dataset.price||0); const serviceId = this.dataset.service; const card = this.closest('.card'); const sid = serviceId || (card && card.getAttribute('data-service-id')) || (card && card.querySelector('h3') && card.querySelector('h3').getAttribute('data-service-id')); const svc = sid? findService(sid) : null; if(svc && !svc.available){ alert('Maaf, layanan saat ini tidak tersedia.'); return; } // choose vehicle then open booking with preselected vehicle
+        showVehiclePicker(sid, function(vehicleId){ const payload = { name, price, serviceId: sid }; if(vehicleId) payload.vehicleId = vehicleId; openBookingForm(payload); }); }); });
+
+    // make entire card clickable to open booking (if available)
+    document.querySelectorAll('.card').forEach(function(card){
+        card.addEventListener('click', function(e){ if(e.target.closest('button') || e.target.closest('a')) return; const sid = this.getAttribute('data-service-id') || (this.querySelector('h3') && this.querySelector('h3').getAttribute('data-service-id')); const svc = sid? findService(sid) : null; if(svc && !svc.available){ alert('Maaf, layanan saat ini tidak tersedia.'); return; } const name = (this.querySelector('h3') && this.querySelector('h3').textContent || 'Layanan').replace('(Tersedia)','').replace('(Tidak Tersedia)','').trim(); openBookingForm({ name: name, price: 0 }); });
+    });
+
+    // apply availability and initial render (run now if DOM already loaded)
+    function initPage(){ applyAvailability(); renderCartCount(); renderVehicles(); }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
+
+})();
+</script>
+
+</body>
+</html>
